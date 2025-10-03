@@ -15,68 +15,74 @@ print( '\n'.join(sys.path))
 #hi = imp.load_source('hi', my_module_file)
 import numpy
 
-from cryptography.fernet import Fernet
+#from cryptography.fernet import Fernet
 
-key = Fernet.generate_key()
+#key = Fernet.generate_key()
 
-import Crypto.Cipher
-from Crypto.Cipher import Salsa20
-from Crypto.Cipher import DES3
-from Crypto.Util.Padding import pad
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
+from cryptography.hazmat.primitives import padding
 import base64
 import struct
 
 def int_to_bytes(i, length=4):
-    """Convert an integer to a byte array (big-endian)."""
+    """Konvertiert eine Ganzzahl in ein Byte-Array (Big-Endian)."""
     return i.to_bytes(length, byteorder='big')
 
 def construct_tdes_key(key1A1, key1A2, key1B1, key1B2):
-    """Construct the TDES key from the four 32-bit integers."""
-    # Each key part is 4 bytes (32 bits)
+    """Erstellt den TDES-Schlüssel aus vier 32-Bit-Ganzzahlen."""
     key1A = int_to_bytes(key1A1) + int_to_bytes(key1A2)
     key1B = int_to_bytes(key1B1) + int_to_bytes(key1B2)
-    # TDES key is key1A + key1B (16 bytes total)
+    # TDES-Schlüssel ist key1A + key1B (16 Bytes)
     return key1A + key1B
 
 def tdes_encrypt(plaintext, key):
-    """Encrypt plaintext using TDES (ECB mode)."""
-    cipher = DES3.new(key, DES3.MODE_ECB)
-    padded_plaintext = pad(plaintext, 8)  # TDES block size is 8 bytes
-    ciphertext = cipher.encrypt(padded_plaintext)
+    """Verschlüsselt Klartext mit TDES (ECB-Modus)."""
+    # TDES im ECB-Modus
+    cipher = Cipher(
+        algorithms.TripleDES(key),
+        modes.ECB(),
+        backend=default_backend()
+    )
+    encryptor = cipher.encryptor()
+    # Padding auf 8 Bytes (Blockgröße von TDES)
+    padder = padding.PKCS7(64).padder()
+    padded_plaintext = padder.update(plaintext) + padder.finalize()
+    ciphertext = encryptor.update(padded_plaintext) + encryptor.finalize()
     return ciphertext
 
 def encrypt_password_token(password, iKey2, key1A1, key1A2, key1B1, key1B2):
-    """Encrypt the password token as per the JavaScript logic."""
-    # Construct the password token
+    """Verschlüsselt das Passwort-Token gemäß der JavaScript-Logik."""
+    # Erstelle das Passwort-Token
     sPasswordToken = f"{password}+{iKey2}"
-    sPasswordToken = sPasswordToken.ljust(32)[:32]  # Ensure it's 32 chars
-    # Convert to bytes (UTF-8)
+    sPasswordToken = sPasswordToken.ljust(32)[:32]  # Auf 32 Zeichen kürzen
+    # In Bytes umwandeln (UTF-8)
     password_token_bytes = sPasswordToken.encode('utf-8')
-    # Calculate CRC32 (placeholder, replace with actual CRC32 logic)
-    iPasswordToken = 0  # Replace with MakeCRC32(String2UTF8(sPasswordToken)) ^ iKey2
-    # Calculate server challenge token
+    # Berechne iPasswordToken (CRC32-Logik hier nicht implementiert)
+    iPasswordToken = 0  # Ersetze mit MakeCRC32(String2UTF8(sPasswordToken)) ^ iKey2
+    # Berechne iServerChallengeToken
     iServerChallengeToken = (key1A1 ^ key1A2 ^ key1B1 ^ key1B2 ^ iKey2) & 0xFFFFFFFF
-    # Construct the TDES key
+    # Erstelle den TDES-Schlüssel
     tdes_key = construct_tdes_key(key1A1, key1A2, key1B1, key1B2)
-    # Encrypt the password token
+    # Verschlüssle das Passwort-Token
     encrypted_token = tdes_encrypt(password_token_bytes, tdes_key)
-    # Return the encrypted token and the server challenge token
+    # Gib das verschlüsselte Token und die Tokens zurück
     return encrypted_token, iPasswordToken, iServerChallengeToken
 
-# Example usage:
-key1A1 = 0x12345678  # Replace with actual values
+# Beispielaufruf:
+key1A1 = 0x12345678  # Ersetze mit den tatsächlichen Werten
 key1A2 = 0x9ABCDEF0
 key1B1 = 0xFEDCBA98
 key1B2 = 0x76543210
 iRef = 0x11223344
 iKey2 = 0x55667788
 
-password = ""  # Empty password
+password = ""  # Leeres Passwort
 
 encrypted_token, iPasswordToken, iServerChallengeToken = encrypt_password_token(
     password, iKey2, key1A1, key1A2, key1B1, key1B2
 )
 
-print("Encrypted Token (hex):", encrypted_token.hex())
+print("Verschlüsseltes Token (hex):", encrypted_token.hex())
 print("iPasswordToken:", iPasswordToken)
 print("iServerChallengeToken:", iServerChallengeToken)
