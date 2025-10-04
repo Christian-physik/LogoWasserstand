@@ -25,6 +25,8 @@ from cryptography.hazmat.primitives import padding
 import base64
 import struct
 
+import zlib
+
 def int_to_bytes(i, length=4):
     """Konvertiert eine Ganzzahl in ein Byte-Array (Big-Endian)."""
     return i.to_bytes(length, byteorder='big')
@@ -56,10 +58,17 @@ def encrypt_password_token(password, iKey2, key1A1, key1A2, key1B1, key1B2):
     # Erstelle das Passwort-Token
     sPasswordToken = f"{password}+{iKey2}"
     sPasswordToken = sPasswordToken.ljust(32)[:32]  # Auf 32 Zeichen kürzen
+    print(sPasswordToken)
     # In Bytes umwandeln (UTF-8)
     password_token_bytes = sPasswordToken.encode('utf-8')
     # Berechne iPasswordToken (CRC32-Logik hier nicht implementiert)
     iPasswordToken = 0  # Ersetze mit MakeCRC32(String2UTF8(sPasswordToken)) ^ iKey2
+    #iPasswordToken =zlib.crc32(String2UTF8(sPasswordToken))^ iKey2
+    #utF8sPasswordtoken=sPasswordToken.encode('utf-8')
+    password_token_bytes = sPasswordToken.encode('utf-8')
+    iPasswordToken =zlib.crc32(password_token_bytes)^ iKey2
+    print("sPasswordtoken",sPasswordToken)
+    print("utf8Passwordtoken",password_token_bytes)
     # Berechne iServerChallengeToken
     iServerChallengeToken = (key1A1 ^ key1A2 ^ key1B1 ^ key1B2 ^ iKey2) & 0xFFFFFFFF
     # Erstelle den TDES-Schlüssel
@@ -70,12 +79,12 @@ def encrypt_password_token(password, iKey2, key1A1, key1A2, key1B1, key1B2):
     return encrypted_token, iPasswordToken, iServerChallengeToken
 
 # Beispielaufruf:
-key1A1 = 0x12345678  # Ersetze mit den tatsächlichen Werten
-key1A2 = 0x9ABCDEF0
-key1B1 = 0xFEDCBA98
-key1B2 = 0x76543210
-iRef = 0x11223344
-iKey2 = 0x55667788
+key1A1 = 4192780451#0x12345678  # Ersetze mit den tatsächlichen Werten
+key1A2 = 2792847961#0x9ABCDEF0
+key1B1 = 4112042115#0xFEDCBA98
+key1B2 = 338305580#0x76543210
+iRef = 4294967291#0x11223344
+iKey2 = 1381495071#0x55667788
 
 password = ""  # Leeres Passwort
 
@@ -84,5 +93,18 @@ encrypted_token, iPasswordToken, iServerChallengeToken = encrypt_password_token(
 )
 
 print("Verschlüsseltes Token (hex):", encrypted_token.hex())
+
 print("iPasswordToken:", iPasswordToken)
 print("iServerChallengeToken:", iServerChallengeToken)
+
+
+# s = "Hello 🌍"
+# utf8_bytes = s.encode('utf-8')  # Returns a bytes object
+# byte_array = list(utf8_bytes)   # Optional: to mimic JavaScript array of ints
+# print(byte_array)  # [72, 101, 108, 108, 111, 32, 240, 159, 140, 141]
+
+
+# utf8_byte_array = [72, 101, 108, 108, 111, 32, 240, 159, 140, 141]
+# utf8_bytes = bytes(utf8_byte_array)
+# s = utf8_bytes.decode('utf-8')
+# print(s)  
