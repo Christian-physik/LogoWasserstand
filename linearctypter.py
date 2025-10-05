@@ -9,8 +9,8 @@ Created on Sat Sep 27 13:30:11 2025
 #https://leemendelowitz.github.io/blog/how-does-python-find-packages.html
 #import sys, os, imp
 #import sys
-import sys, os
-print( '\n'.join(sys.path))
+#import sys, os
+#print( '\n'.join(sys.path))
 #cryptodirect=
 #hi = imp.load_source('hi', my_module_file)
 import numpy
@@ -99,19 +99,9 @@ encrypted_token, iPasswordToken, iServerChallengeToken = encrypt_password_token(
     password, iKey2, key1A1, key1A2, key1B1, key1B2
 )
 
-print("Verschlüsseltes Token (hex):", encrypted_token.hex())
+#print("Verschlüsseltes Token (hex):", encrypted_token.hex())
 
-print("iPasswordToken:", iPasswordToken)
-print("iServerChallengeToken:", iServerChallengeToken)
-
-
-# s = "Hello 🌍"
-# utf8_bytes = s.encode('utf-8')  # Returns a bytes object
-# byte_array = list(utf8_bytes)   # Optional: to mimic JavaScript array of ints
-# print(byte_array)  # [72, 101, 108, 108, 111, 32, 240, 159, 140, 141]
+#print("iPasswordToken:", iPasswordToken)
+#print("iServerChallengeToken:", iServerChallengeToken)
 
 
-# utf8_byte_array = [72, 101, 108, 108, 111, 32, 240, 159, 140, 141]
-# utf8_bytes = bytes(utf8_byte_array)
-# s = utf8_bytes.decode('utf-8')
-# print(s)  

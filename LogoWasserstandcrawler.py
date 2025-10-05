@@ -118,8 +118,8 @@ elif not int(responssplit[0])==700:
 iRef = int(responssplit[1])
 ikey2 = int(responssplit[2])
 encrypted_token, iPasswordToken, iServerChallengeToken=loginStep1.encrypt_password_token(password, ikey2, key1A1, key1A2, key1B1, key1B2)
-print('encrypted_token, iPasswordToken, iServerChallengeToken') 
-print(encrypted_token, iPasswordToken, iServerChallengeToken)
+#print('encrypted_token, iPasswordToken, iServerChallengeToken') 
+#print(encrypted_token, iPasswordToken, iServerChallengeToken)
 
 header2 = {
     "App-Language": "1",  # Or any language ID
@@ -169,12 +169,11 @@ login_data = {
     }
 #r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
 r_td=session.get("http://192.168.2.241/logo_td_01.shtm", data=login_data)
-# print('r_tdresponse')
-# print(r_td.content)
+
 
 # request  update of dispalated valus
 r_td_ajax=session.post(ajax_url, data='MSGGET:td,1')
-print(r_td_ajax.text)
+
 #-> <msg id='1' type='d' wc='0' bgc='0'><o id='0' v='0' /><o id='1' v='0' /><o id='2' v='0' /><o id='3' v='0' /><o id='4' v='0' /><o id='5' v='0' /><p id='0' v='' /><p id='1' v='Verriege' /><p id='2' v='lt      ' /><p id='3' v='zu' /><p id='4' v='+921  ' /><p id='5' v='AUS     ' /><p id='6' v='00:00m' /><p id='7' v='AUS     ' /><p id='8' v='00:00m' /></msg>
 #MSGGET:td,1
 
@@ -190,7 +189,9 @@ valuestr=split3[1:-1] #stutze anfürungszeichen
 filename='MesswerteTest/oktober5.txt'
 file = open(filename, "a")
 timestamp=time.time()
-file.write(str(timestamp)+' '+str(valuestr)+'\n')
+date=time.gmtime(timestamp)
+#file.write(str(timestamp)+'   '+str(valuestr)+'   '+str(date)+'\n')
+file.write(str(timestamp)+'   '+str(valuestr)+'\n')
 
 
 file.close()
