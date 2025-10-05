@@ -20,6 +20,17 @@ import requests
 import base64
 #pycryptodome
 
+import importlib.util
+def module_from_file(module_name, file_path): #loades other phytonfiles as subroutines
+    spec = importlib.util.spec_from_file_location(module_name, file_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+#fwfp=module_from_file('fitwithfixedparamater', 'fitwithfixedparamater.py')
+loginStep1=module_from_file('linearctypter', 'linearctypter.py')
+
 # Function to simulate the DES or RSA encryption (you might need a library for this)
 def encrypt_data(data, encryption_type, key1=None, key2=None):
     # Placeholder: You need to implement or use a library for RSA or TDES encryption
@@ -36,12 +47,12 @@ def encrypt_data(data, encryption_type, key1=None, key2=None):
         return base64.b64encode(data.encode('utf-8')).decode('utf-8')
 
 
-if False:
+if True:
     login_url="http://192.168.2.241/logo_login.shtm"
     ajax_url = "http://192.168.2.241/AJAX"
     #r = requests.post("http://192.168.2.241:80")
     r = requests.post("http://192.168.2.241/logo_login.shtm")
-    print (r.content)
+    #print (r.content)
     
     
     # Session erstellen, um Cookies und Sitzungsinformationen zu verwalten
@@ -75,22 +86,73 @@ if False:
     #ajaxrespons=session.post(url=url,data=encrypt_data,head=headers)
     #r = requests.post("http://192.168.2.241//logo_system_01.shtm?!App-Language=1&Security-Hint=1612")
     request_body=encrypted_data
-    request_body='UAMCHAL:3,4,2975719507,244509665,899925222,972496125'
+    
+    key1A1 = 2366650898
+    key1A2 = 953591668
+    key1B1 = 3033640848
+    key1B2 = 1671677747
+
+    #request_body='UAMCHAL:3,4,2975719507,244509665,899925222,972496125'
+    request_body='UAMCHAL:3,4,2366650898,953591668,3033640848,1671677747'
     ajaxrespons=session.post(ajax_url, headers=headers, data=request_body)
     ajaxresponstext=ajaxrespons.text
+    
+    
 testrespons='700,4294967291,2200946892'
-responssplit=re.split(',',testrespons)
-#check if icpcode 200
+password = ""  # Leeres Passwort
+responssplit=re.split(',',ajaxresponstext)
+#responssplit=re.split(',',testrespons)
+#todo check if icpcode 200
 
 #check if massage are three numbers
-if not len(responssplit.length)==3:
+if not len(responssplit)==3:
     {
     print('ajax1 respons has wrong format')
     }
-elif not int(responssplit)==700:
+elif not int(responssplit[0])==700:
     {
      print('not 700')
     }
+
+iRef = int(responssplit[1])
+ikey2 = int(responssplit[2])
+encrypted_token, iPasswordToken, iServerChallengeToken=loginStep1.encrypt_password_token(password, ikey2, key1A1, key1A2, key1B1, key1B2)
+print('encrypted_token, iPasswordToken, iServerChallengeToken') 
+print(encrypted_token, iPasswordToken, iServerChallengeToken)
+
+header2 = {
+    "App-Language": "1",  # Or any language ID
+    "Security-Hint": str(iRef) 
+    }
+request_body2="UAMLOGIN:Web User,"+str(iPasswordToken)+","+str(iServerChallengeToken)
+ajaxrespons2=session.post(ajax_url, headers=header2, data=request_body2)  
+
+responssplit2=re.split(',',ajaxrespons2.text)
+#responssplit=re.split(',',testrespons)
+#todo check if icpcode 200
+
+#check if massage are three numbers
+if not len(responssplit2)==2:
+    {
+    print('ajax2 respons has wrong format')
+    }
+elif not int(responssplit2[0])==700:
+    {
+     print('not 700 from ajax2response')
+    }
+
+m_iRef = int(responssplit2[1])
+
+#GET /logo_system_01.shtm?!App-Language=1&Security-Hint=1802 HTTP/1.1\r\n
+login_data = {
+    #'username': 'Web User',
+    'passwordApp-Language': '1',
+    'Security-Hint': str(m_iRef)  # Beispiel: der Name des Submit-Buttons
+    }
+#r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
+r_sytem=session.get("http://192.168.2.241//logo_system_01.shtm", data=login_data)
+# print('r_tdresponse')
+# print(r_td.content)
     
 #r = requests.get("https://192.168.2.241 HTTP/1.1")
 #print (r.content)
@@ -99,11 +161,12 @@ elif not int(responssplit)==700:
 # print (r.content)
 
 #http://192.168.2.241/logo_td_01.shtm?!App-Language=1&Security-Hint=null
-# login_data = {
-#     #'username': 'Web User',
-#     'passwordApp-Language': '1',
-#     'Security-Hint': 'null'  # Beispiel: der Name des Submit-Buttons
-#     }
-# r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
+login_data = {
+    #'username': 'Web User',
+    'passwordApp-Language': '1',
+    'Security-Hint': str(m_iRef)  # Beispiel: der Name des Submit-Buttons
+    }
+#r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
+r_td=session.get("http://192.168.2.241/logo_td_01.shtm", data=login_data)
 # print('r_tdresponse')
 # print(r_td.content)

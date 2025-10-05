@@ -61,8 +61,7 @@ def encrypt_password_token(password, iKey2, key1A1, key1A2, key1B1, key1B2):
     sPasswordToken = f"{password}+{iKey2}"
     sPasswordToken = sPasswordToken.ljust(32)[:32]  # Auf 32 Zeichen kürzen
     sPasswordToken = sPasswordToken.rstrip()
-    print('')
-    print("sPasswordToken",sPasswordToken)
+
     # In Bytes umwandeln (UTF-8)
     password_token_bytes = sPasswordToken.encode('utf-8')
     
