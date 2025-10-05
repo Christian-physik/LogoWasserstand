@@ -47,8 +47,9 @@ def encrypt_data(data, encryption_type, key1=None, key2=None):
         # No encryption (just base64 encoding for example)
         return base64.b64encode(data.encode('utf-8')).decode('utf-8')
 
-
-if True:
+login_url="http://192.168.2.241/logo_login.shtm"
+ajax_url = "http://192.168.2.241/AJAX"
+def StartConection():
     login_url="http://192.168.2.241/logo_login.shtm"
     ajax_url = "http://192.168.2.241/AJAX"
     #r = requests.post("http://192.168.2.241:80")
@@ -99,99 +100,113 @@ if True:
     ajaxresponstext=ajaxrespons.text
     
     
-testrespons='700,4294967291,2200946892'
-password = ""  # Leeres Passwort
-responssplit=re.split(',',ajaxresponstext)
-#responssplit=re.split(',',testrespons)
-#todo check if icpcode 200
-
-#check if massage are three numbers
-if not len(responssplit)==3:
-    {
-    print('ajax1 respons has wrong format')
-    }
-elif not int(responssplit[0])==700:
-    {
-     print('not 700')
-    }
-
-iRef = int(responssplit[1])
-ikey2 = int(responssplit[2])
-encrypted_token, iPasswordToken, iServerChallengeToken=loginStep1.encrypt_password_token(password, ikey2, key1A1, key1A2, key1B1, key1B2)
-#print('encrypted_token, iPasswordToken, iServerChallengeToken') 
-#print(encrypted_token, iPasswordToken, iServerChallengeToken)
-
-header2 = {
-    "App-Language": "1",  # Or any language ID
-    "Security-Hint": str(iRef) 
-    }
-request_body2="UAMLOGIN:Web User,"+str(iPasswordToken)+","+str(iServerChallengeToken)
-ajaxrespons2=session.post(ajax_url, headers=header2, data=request_body2)  
-
-responssplit2=re.split(',',ajaxrespons2.text)
-#responssplit=re.split(',',testrespons)
-#todo check if icpcode 200
-
-#check if massage are three numbers
-if not len(responssplit2)==2:
-    {
-    print('ajax2 respons has wrong format')
-    }
-elif not int(responssplit2[0])==700:
-    {
-     print('not 700 from ajax2response')
-    }
-
-m_iRef = int(responssplit2[1])
-
-#GET /logo_system_01.shtm?!App-Language=1&Security-Hint=1802 HTTP/1.1\r\n
-login_data = {
-    #'username': 'Web User',
-    'passwordApp-Language': '1',
-    'Security-Hint': str(m_iRef)  # Beispiel: der Name des Submit-Buttons
-    }
-#r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
-r_sytem=session.get("http://192.168.2.241//logo_system_01.shtm", data=login_data)
-# print('r_tdresponse')
-# print(r_td.content)
+    testrespons='700,4294967291,2200946892'
+    password = ""  # Leeres Passwort
+    responssplit=re.split(',',ajaxresponstext)
+    #responssplit=re.split(',',testrespons)
+    #todo check if icpcode 200
     
-#r = requests.get("https://192.168.2.241 HTTP/1.1")
-#print (r.content)
-# pload = {'username':'Pythonskript','password':''} 
-# r = requests.post("http://192.168.2.241/logo_system_01.shtm:80", pload)
-# print (r.content)
+    #check if massage are three numbers
+    if not len(responssplit)==3:
+        {
+        print('ajax1 respons has wrong format')
+        }
+    elif not int(responssplit[0])==700:
+        {
+         print('not 700')
+        }
+    
+    iRef = int(responssplit[1])
+    ikey2 = int(responssplit[2])
+    encrypted_token, iPasswordToken, iServerChallengeToken=loginStep1.encrypt_password_token(password, ikey2, key1A1, key1A2, key1B1, key1B2)
+    #print('encrypted_token, iPasswordToken, iServerChallengeToken') 
+    #print(encrypted_token, iPasswordToken, iServerChallengeToken)
+    
+    header2 = {
+        "App-Language": "1",  # Or any language ID
+        "Security-Hint": str(iRef) 
+        }
+    request_body2="UAMLOGIN:Web User,"+str(iPasswordToken)+","+str(iServerChallengeToken)
+    ajaxrespons2=session.post(ajax_url, headers=header2, data=request_body2)  
+    
+    responssplit2=re.split(',',ajaxrespons2.text)
+    #responssplit=re.split(',',testrespons)
+    #todo check if icpcode 200
+    
+    #check if massage are three numbers
+    if not len(responssplit2)==2:
+        {
+        print('ajax2 respons has wrong format')
+        }
+    elif not int(responssplit2[0])==700:
+        {
+         print('not 700 from ajax2response')
+        }
+    
+    m_iRef = int(responssplit2[1])
+    
+    #GET /logo_system_01.shtm?!App-Language=1&Security-Hint=1802 HTTP/1.1\r\n
+    login_data = {
+        #'username': 'Web User',
+        'passwordApp-Language': '1',
+        'Security-Hint': str(m_iRef)  # Beispiel: der Name des Submit-Buttons
+        }
+    #r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
+    r_sytem=session.get("http://192.168.2.241//logo_system_01.shtm", data=login_data)
+    # print('r_tdresponse')
+    # print(r_td.content)
+        
+    #r = requests.get("https://192.168.2.241 HTTP/1.1")
+    #print (r.content)
+    # pload = {'username':'Pythonskript','password':''} 
+    # r = requests.post("http://192.168.2.241/logo_system_01.shtm:80", pload)
+    # print (r.content)
+    
+    #http://192.168.2.241/logo_td_01.shtm?!App-Language=1&Security-Hint=null
+    login_data = {
+        #'username': 'Web User',
+        'passwordApp-Language': '1',
+        'Security-Hint': str(m_iRef)  # Beispiel: der Name des Submit-Buttons
+        }
+    #r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
+    r_td=session.get("http://192.168.2.241/logo_td_01.shtm", data=login_data)
+    return(True,session)
 
-#http://192.168.2.241/logo_td_01.shtm?!App-Language=1&Security-Hint=null
-login_data = {
-    #'username': 'Web User',
-    'passwordApp-Language': '1',
-    'Security-Hint': str(m_iRef)  # Beispiel: der Name des Submit-Buttons
-    }
-#r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
-r_td=session.get("http://192.168.2.241/logo_td_01.shtm", data=login_data)
+def requestdata(session):
+    # request  update of dispalated valus
+    r_td_ajax=session.post(ajax_url, data='MSGGET:td,1')
+    
+    #-> <msg id='1' type='d' wc='0' bgc='0'><o id='0' v='0' /><o id='1' v='0' /><o id='2' v='0' /><o id='3' v='0' /><o id='4' v='0' /><o id='5' v='0' /><p id='0' v='' /><p id='1' v='Verriege' /><p id='2' v='lt      ' /><p id='3' v='zu' /><p id='4' v='+921  ' /><p id='5' v='AUS     ' /><p id='6' v='00:00m' /><p id='7' v='AUS     ' /><p id='8' v='00:00m' /></msg>
+    #MSGGET:td,1
+    
+    updatetext=r_td_ajax.text
+    print(updatetext)
+    split1=re.split('id=',updatetext)
+    indexWasserstand=12
+    #'4' v='+917  ' /><p 
+    split2=re.split('v=',split1[indexWasserstand])[1]
+    #'+917  ' /><p 
+    split3=re.split(' /><',split2)[0]
+    valuestr=split3[1:-1] #stutze anfürungszeichen
+    #+918  
+    return(True,valuestr)
 
+def writedata(file,valuestr):
+    timestamp=time.time()
+    date=time.gmtime(timestamp)
+    #file.write(str(timestamp)+'   '+str(valuestr)+'   '+str(date)+'\n')
+    file.write(str(timestamp)+'   '+str(valuestr)+'\n')
 
-# request  update of dispalated valus
-r_td_ajax=session.post(ajax_url, data='MSGGET:td,1')
-
-#-> <msg id='1' type='d' wc='0' bgc='0'><o id='0' v='0' /><o id='1' v='0' /><o id='2' v='0' /><o id='3' v='0' /><o id='4' v='0' /><o id='5' v='0' /><p id='0' v='' /><p id='1' v='Verriege' /><p id='2' v='lt      ' /><p id='3' v='zu' /><p id='4' v='+921  ' /><p id='5' v='AUS     ' /><p id='6' v='00:00m' /><p id='7' v='AUS     ' /><p id='8' v='00:00m' /></msg>
-#MSGGET:td,1
-
-updatetext=r_td_ajax.text
-split1=re.split('id=',updatetext)
-indexWasserstand=12
-#'4' v='+917  ' /><p 
-split2=re.split('v=',split1[indexWasserstand])[1]
-#'+917  ' /><p 
-split3=re.split(' /><',split2)[0]
-valuestr=split3[1:-1] #stutze anfürungszeichen
-#+918  
 filename='MesswerteTest/oktober5.txt'
 file = open(filename, "a")
-timestamp=time.time()
-date=time.gmtime(timestamp)
-#file.write(str(timestamp)+'   '+str(valuestr)+'   '+str(date)+'\n')
-file.write(str(timestamp)+'   '+str(valuestr)+'\n')
+suces1,session=StartConection()
 
-
-file.close()
+try:
+    for i in range(20):
+        print(i)
+        suces2,valuestr=requestdata(session)
+        writedata(file, valuestr)
+        time.sleep(40)
+    file.close()
+except IndexError:
+    file.close()
