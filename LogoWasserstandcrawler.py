@@ -52,43 +52,43 @@ ajax_url = "http://192.168.2.241/AJAX"
 def StartConection():
     login_url="http://192.168.2.241/logo_login.shtm"
     ajax_url = "http://192.168.2.241/AJAX"
-    #r = requests.post("http://192.168.2.241:80")
+    #request loginpage
     r = requests.post("http://192.168.2.241/logo_login.shtm")
-    #print (r.content)
+
     
     
     # Session erstellen, um Cookies und Sitzungsinformationen zu verwalten
     session = requests.Session()
     
-    
-    # Variables (you will need to retrieve these or generate them as per your system)
-    strFunction = "UAMCHAL"
-    #3,4,2004643049,3611566350,3426405374,199845702
-    #: "UAMCHAL:3,4,261250491,2159742034,1391409011,1582679706"
-    strParameter = "3,4,2004643049,3611566350,3426405374,199845702"
-    #strParameter = "3,4,1234567890,0987654321,1122334455,5566778899"  # Replace with actual key values
-    encryption_type = "ASYM"  # or "SYM"
-    key1 = None  # Set if using SYM
-    key2 = None  # Set if using SYM
-    
-    # Build the request string
-    request_data = f"{strFunction}:{strParameter}"
-    
-    # Encrypt the data (if needed)
-    encrypted_data = encrypt_data(request_data, encryption_type, key1, key2)
-    
-    # Prepare the headers
-    headers = {
-        "App-Language": "1",  # Or any language ID
-        "Security-Hint": "1612" if encryption_type == "ASYM" else "",  # Only needed for encryption
-    }
-    
-    # Send the POST request to the '/AJAX' endpoint
-    url = "http://192.168.2.241/AJAX"  # Replace with your Siemens Logo! controller's IP
-    #ajaxrespons=session.post(url=url,data=encrypt_data,head=headers)
-    #r = requests.post("http://192.168.2.241//logo_system_01.shtm?!App-Language=1&Security-Hint=1612")
-    request_body=encrypted_data
-    
+    if False:
+        # Variables (you will need to retrieve these or generate them as per your system)
+        strFunction = "UAMCHAL"
+        #3,4,2004643049,3611566350,3426405374,199845702
+        #: "UAMCHAL:3,4,261250491,2159742034,1391409011,1582679706"
+        strParameter = "3,4,2004643049,3611566350,3426405374,199845702"
+        #strParameter = "3,4,1234567890,0987654321,1122334455,5566778899"  # Replace with actual key values
+        encryption_type = "ASYM"  # or "SYM"
+        key1 = None  # Set if using SYM
+        key2 = None  # Set if using SYM
+        
+        # Build the request string
+        request_data = f"{strFunction}:{strParameter}"
+        
+        # Encrypt the data (if needed)
+        encrypted_data = encrypt_data(request_data, encryption_type, key1, key2)
+        
+        # Prepare the headers
+        headers = {
+            "App-Language": "1",  # Or any language ID
+            "Security-Hint": "1612" if encryption_type == "ASYM" else "",  # Only needed for encryption
+        }
+        
+        # Send the POST request to the '/AJAX' endpoint
+        url = "http://192.168.2.241/AJAX"  # Replace with your Siemens Logo! controller's IP
+        #ajaxrespons=session.post(url=url,data=encrypt_data,head=headers)
+        #r = requests.post("http://192.168.2.241//logo_system_01.shtm?!App-Language=1&Security-Hint=1612")
+        request_body=encrypted_data
+    #resent a package that has been captured with wireshark
     key1A1 = 2366650898
     key1A2 = 953591668
     key1B1 = 3033640848
@@ -96,12 +96,17 @@ def StartConection():
 
     #request_body='UAMCHAL:3,4,2975719507,244509665,899925222,972496125'
     request_body='UAMCHAL:3,4,2366650898,953591668,3033640848,1671677747'
+    headers = {
+        "App-Language": "1",  # Or any language ID
+        "Security-Hint": "1612" 
+        }
+    #sendt request
     ajaxrespons=session.post(ajax_url, headers=headers, data=request_body)
     ajaxresponstext=ajaxrespons.text
     
     
-    testrespons='700,4294967291,2200946892'
     password = ""  # Leeres Passwort
+    
     responssplit=re.split(',',ajaxresponstext)
     #responssplit=re.split(',',testrespons)
     #todo check if icpcode 200
@@ -119,8 +124,7 @@ def StartConection():
     iRef = int(responssplit[1])
     ikey2 = int(responssplit[2])
     encrypted_token, iPasswordToken, iServerChallengeToken=loginStep1.encrypt_password_token(password, ikey2, key1A1, key1A2, key1B1, key1B2)
-    #print('encrypted_token, iPasswordToken, iServerChallengeToken') 
-    #print(encrypted_token, iPasswordToken, iServerChallengeToken)
+
     
     header2 = {
         "App-Language": "1",  # Or any language ID
@@ -130,7 +134,7 @@ def StartConection():
     ajaxrespons2=session.post(ajax_url, headers=header2, data=request_body2)  
     
     responssplit2=re.split(',',ajaxrespons2.text)
-    #responssplit=re.split(',',testrespons)
+
     #todo check if icpcode 200
     
     #check if massage are three numbers
@@ -145,24 +149,13 @@ def StartConection():
     
     m_iRef = int(responssplit2[1])
     
-    #GET /logo_system_01.shtm?!App-Language=1&Security-Hint=1802 HTTP/1.1\r\n
-    login_data = {
-        #'username': 'Web User',
-        'passwordApp-Language': '1',
-        'Security-Hint': str(m_iRef)  # Beispiel: der Name des Submit-Buttons
-        }
-    #r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
-    r_sytem=session.get("http://192.168.2.241//logo_system_01.shtm", data=login_data)
-    # print('r_tdresponse')
-    # print(r_td.content)
-        
-    #r = requests.get("https://192.168.2.241 HTTP/1.1")
-    #print (r.content)
-    # pload = {'username':'Pythonskript','password':''} 
-    # r = requests.post("http://192.168.2.241/logo_system_01.shtm:80", pload)
-    # print (r.content)
     
-    #http://192.168.2.241/logo_td_01.shtm?!App-Language=1&Security-Hint=null
+    login_data = {
+        'passwordApp-Language': '1',
+        'Security-Hint': str(m_iRef) 
+        }
+
+
     login_data = {
         #'username': 'Web User',
         'passwordApp-Language': '1',
@@ -198,15 +191,17 @@ def writedata(file,valuestr):
     file.write(str(timestamp)+'   '+str(valuestr)+'\n')
 
 filename='MesswerteTest/oktober5.txt'
-file = open(filename, "a")
-suces1,session=StartConection()
+#file = open(filename, "a")
+
 
 try:
-    for i in range(20):
+    for i in range(4):
         print(i)
+        file = open(filename, "a")
+        suces1,session=StartConection()
         suces2,valuestr=requestdata(session)
         writedata(file, valuestr)
-        time.sleep(40)
-    file.close()
+        time.sleep(1*60)
+        file.close()
 except IndexError:
     file.close()
