@@ -184,24 +184,30 @@ def requestdata(session):
     #+918  
     return(True,valuestr)
 
-def writedata(file,valuestr):
+def writedata(valuestr):
     timestamp=time.time()
     date=time.gmtime(timestamp)
+    #strftime("%a, %d %b %Y %H:%M:%S +0000", gmtime())
+    filenamedate=time.strftime("j%Y_m%m_d%d")
+    filename='MesswerteTest/'+filenamedate+'.txt'
+    
+    print(filename)
     #file.write(str(timestamp)+'   '+str(valuestr)+'   '+str(date)+'\n')
+    file = open(filename, "a")
     file.write(str(timestamp)+'   '+str(valuestr)+'\n')
+    file.close()
 
 filename='MesswerteTest/oktober5.txt'
 #file = open(filename, "a")
 
 
 try:
-    for i in range(4):
+    for i in range(2):
         print(i)
-        file = open(filename, "a")
         suces1,session=StartConection()
         suces2,valuestr=requestdata(session)
-        writedata(file, valuestr)
+        writedata(valuestr)
         time.sleep(1*60)
-        file.close()
 except IndexError:
-    file.close()
+    pass
+    
