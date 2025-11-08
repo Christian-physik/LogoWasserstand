@@ -53,7 +53,10 @@ def StartConection():
     login_url="http://192.168.2.241/logo_login.shtm"
     ajax_url = "http://192.168.2.241/AJAX"
     #request loginpage
-    r = requests.post("http://192.168.2.241/logo_login.shtm")
+    try:
+        r = requests.post("http://192.168.2.241/logo_login.shtm")#ConnectionError:
+    except(ConnectionError):
+        return(False,'no conection')
 
     
     
@@ -101,8 +104,12 @@ def StartConection():
         "Security-Hint": "1612" 
         }
     #sendt request
-    ajaxrespons=session.post(ajax_url, headers=headers, data=request_body)
-    ajaxresponstext=ajaxrespons.text
+    try:
+        ajaxrespons=session.post(ajax_url, headers=headers, data=request_body)
+        ajaxresponstext=ajaxrespons.text
+    except(ConnectionError):
+        return(False,'no conection')
+
     
     
     password = ""  # Leeres Passwort
@@ -113,13 +120,15 @@ def StartConection():
     
     #check if massage are three numbers
     if not len(responssplit)==3:
-        {
+        
         print('ajax1 respons has wrong format')
-        }
+        return(False,'ajax1 respons has wrong format')
+        
     elif not int(responssplit[0])==700:
-        {
+        
          print('not 700')
-        }
+         return(False,'ajax1 respons denied')
+        
     
     iRef = int(responssplit[1])
     ikey2 = int(responssplit[2])
@@ -192,10 +201,14 @@ def writedata(valuestr):
     filename='MesswerteTest/'+filenamedate+'.txt'
     
     print(filename)
+    try:
     #file.write(str(timestamp)+'   '+str(valuestr)+'   '+str(date)+'\n')
-    file = open(filename, "a")
-    file.write(str(timestamp)+'   '+str(valuestr)+'\n')
-    file.close()
+        file = open(filename, "a")
+        file.write(str(timestamp)+'   '+str(valuestr)+'\n')
+        file.close()
+    except(FileNotFoundError):
+        print('FileNotFoundError')
+            
 
 filename='MesswerteTest/oktober5.txt'
 #file = open(filename, "a")
@@ -205,7 +218,11 @@ try:
     for i in range(2):
         print(i)
         suces1,session=StartConection()
-        suces2,valuestr=requestdata(session)
+        
+        suces2,valuestring=False,session# default with errortext
+        time.sleep(3*60)
+        if suces1:
+            suces2,valuestr=requestdata(session)
         writedata(valuestr)
         time.sleep(1*60)
 except IndexError:
