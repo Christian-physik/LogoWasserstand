@@ -73,6 +73,11 @@ def module_from_file(module_name, file_path): #loades other phytonfiles as subro
     spec.loader.exec_module(module)
     return module
 
+ipadres="192.168.2.241"
+targetvalueindex=12
+accessintervall=5*60 #in seconds
+numberofaccess=10
+
 
 #fwfp=module_from_file('fitwithfixedparamater', 'fitwithfixedparamater.py')
 loginStep1=module_from_file('linearctypter', 'linearctypter.py')
@@ -92,14 +97,14 @@ def encrypt_data(data, encryption_type, key1=None, key2=None):
         # No encryption (just base64 encoding for example)
         return base64.b64encode(data.encode('utf-8')).decode('utf-8')
 
-login_url="http://192.168.2.241/logo_login.shtm"
-ajax_url = "http://192.168.2.241/AJAX"
+login_url="http://"+ipadres+"/logo_login.shtm"
+ajax_url = "http://"+ipadres+"/AJAX"
 def StartConection():
-    login_url="http://192.168.2.241/logo_login.shtm"
-    ajax_url = "http://192.168.2.241/AJAX"
+    login_url="http://"+ipadres+"/logo_login.shtm"
+    ajax_url = "http://"+ipadres+"/AJAX"
     #request loginpage
     try:
-        r = requests.post("http://192.168.2.241/logo_login.shtm")#ConnectionError:
+        r = requests.post("http://"+ipadres+"/logo_login.shtm")#ConnectionError:
     except(ConnectionError):
         return(False,'no conection')
 
@@ -132,7 +137,7 @@ def StartConection():
         }
         
         # Send the POST request to the '/AJAX' endpoint
-        url = "http://192.168.2.241/AJAX"  # Replace with your Siemens Logo! controller's IP
+        url = "http://"+ipadres+"/AJAX"  # Replace with your Siemens Logo! controller's IP
         #ajaxrespons=session.post(url=url,data=encrypt_data,head=headers)
         #r = requests.post("http://192.168.2.241//logo_system_01.shtm?!App-Language=1&Security-Hint=1612")
         request_body=encrypted_data
@@ -218,7 +223,7 @@ def StartConection():
         'Security-Hint': str(m_iRef)  # Beispiel: der Name des Submit-Buttons
         }
     #r_td=requests.post("http://192.168.2.241/logo_td_01.shtm", data=login_data)
-    r_td=session.get("http://192.168.2.241/logo_td_01.shtm", data=login_data)
+    r_td=session.get("http://"+ipadres+"/logo_td_01.shtm", data=login_data)
     return(True,session)
 
 def requestdata(session):
@@ -231,9 +236,9 @@ def requestdata(session):
     updatetext=r_td_ajax.text
     try:
         split1=re.split('id=',updatetext)
-        indexWasserstand=12
+
         #'4' v='+917  ' /><p 
-        split2=re.split('v=',split1[indexWasserstand])[1]
+        split2=re.split('v=',split1[targetvalueindex])[1]
         #'+917  ' /><p 
         split3=re.split(' /><',split2)[0]
         valuestr=split3[1:-1] #stutze anfürungszeichen
@@ -264,16 +269,15 @@ filename='MesswerteTest/oktober5.txt'
 
 
 try:
-    for i in range(2):
+    for i in range(numberofaccess):
         print(i)
         suces1,session=StartConection()
         
         suces2,valuestring=False,session# default with errortext
-        time.sleep(3*60)
         if suces1:
             suces2,valuestr=requestdata(session)
         writedata(valuestr)
-        time.sleep(1*60)
+        time.sleep(accessintervall)
 except IndexError:
     pass
     
