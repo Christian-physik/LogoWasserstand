@@ -3,6 +3,41 @@
 Created on Sat Sep 20 22:10:05 2025
 
 @author: chr
+
+this script does automaticly acces values from a siemens Logo! controler.
+It does his by simulationan an acces by an internetbrowser
+
+For a Humman user the browseracces lokas as folowed:
+    -entering the ip in the browser
+    -loginpage appears, with a passwot texfield an a logOn button,
+    - pressin the loginbutton 
+    -geting on logo_system_01 page. this has a link called LOGO! TD
+    -link leads to the td-wabpage where the logodisplay is show with the data
+    -the data is automaticaly updated
+    
+to automaticly acces the data ,the browser conection was analysed with wireshare ad FirefoxsWeddevelopTool(F12).
+the uppdat of the data is requestet by a siple http request with data=MSGGET:td,1 , but this work only after ansuccesfull login.
+The server sever sends with the Loginpag multiple scripfile (assumend to be java) that direct the loginpproces on the clients side.
+Ths oders are in plaintext, and are paraly implementet in python in this script.
+the scriptfiles are the following:
+        ajax.js create http request
+        encrypt.js for cryptograpic functions
+        login.js directs the loginprozes consist mainly out of the funftion: Login(), LoginHandlerStep1() and LoginHandlerStep2().
+The login works as folows:
+    -the client create random 4 keyhalfs 1A1, 1A2, 1B1 and 1B2 ank creats key 1A and 1B (login.js 118-123)
+    - send them rsa entrypted as ajaxrquest to the server. The  puplic rsa key is found in the encrypt file.
+    -the server/Logo! sens an answer, conssting 3 numpers.
+        --first nuber is an status with 700=ok
+        -- second number is called m_iRef
+        -- third number is called m_iKey2
+    the LoginHandlerStep1() proces this number
+    its create a password token out of the password  and m_iKey2
+    its create a ServerChallengeToken out of key 1A 1B m_iKey2
+    the replymasage is prepared conisting of the (hardcoded-username, the passwordtoken and serverChallengeToken)
+    the code suggest to symetrical-entrypt (DES) the replymassage with the Keys 1A and 1B. The encrypyon is not applied because an doencryptflag is set to False. (I assume ther is an setin in the Logo)
+    replymassage is send as ajarequest.
+    server sent acolagemassage, which 
+    is checked by  LoginHandlerStep2()
 """
 
 import numpy as np
@@ -148,14 +183,16 @@ def StartConection():
     
     #check if massage are three numbers
     if not len(responssplit2)==2:
-        {
+        
         print('ajax2 respons has wrong format')
-        }
-    elif not int(responssplit2[0])==700:
-        {
+        return(False,'ajax2 respons has wrong format')
+        
+    elif not int(responssplit2[0])==700:#todo expect int(str) to fail
+        
          print('not 700 from ajax2response')
-        }
-    
+         return(False,'ajax2 respons denied')
+        
+
     m_iRef = int(responssplit2[1])
     
     
@@ -182,16 +219,18 @@ def requestdata(session):
     #MSGGET:td,1
     
     updatetext=r_td_ajax.text
-    print(updatetext)
-    split1=re.split('id=',updatetext)
-    indexWasserstand=12
-    #'4' v='+917  ' /><p 
-    split2=re.split('v=',split1[indexWasserstand])[1]
-    #'+917  ' /><p 
-    split3=re.split(' /><',split2)[0]
-    valuestr=split3[1:-1] #stutze anfürungszeichen
-    #+918  
-    return(True,valuestr)
+    try:
+        split1=re.split('id=',updatetext)
+        indexWasserstand=12
+        #'4' v='+917  ' /><p 
+        split2=re.split('v=',split1[indexWasserstand])[1]
+        #'+917  ' /><p 
+        split3=re.split(' /><',split2)[0]
+        valuestr=split3[1:-1] #stutze anfürungszeichen
+        #+918  
+        return(True,valuestr)
+    except(IndexError):
+        return(False,'split indexerror')
 
 def writedata(valuestr):
     timestamp=time.time()
