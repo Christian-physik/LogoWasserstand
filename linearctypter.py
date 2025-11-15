@@ -5,24 +5,13 @@ Created on Sat Sep 27 13:30:11 2025
 @author: chr and lechatMistral
 """
 
-#import pycryptodomex  #pycryptodomex
-#https://leemendelowitz.github.io/blog/how-does-python-find-packages.html
-#import sys, os, imp
-#import sys
-#import sys, os
-#print( '\n'.join(sys.path))
-#cryptodirect=
-#hi = imp.load_source('hi', my_module_file)
-import numpy
 
-#from cryptography.fernet import Fernet
 
-#key = Fernet.generate_key()
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives import padding
-import base64
+#import base64
 #import struct
 
 import zlib
@@ -95,13 +84,9 @@ iKey2 = 1307117306
 
 password = ""  # Leeres Passwort
 
-encrypted_token, iPasswordToken, iServerChallengeToken = encrypt_password_token(
-    password, iKey2, key1A1, key1A2, key1B1, key1B2
-)
+# encrypted_token, iPasswordToken, iServerChallengeToken = encrypt_password_token(
+#     password, iKey2, key1A1, key1A2, key1B1, key1B2
+# )
 
-#print("Verschlüsseltes Token (hex):", encrypted_token.hex())
-
-#print("iPasswordToken:", iPasswordToken)
-#print("iServerChallengeToken:", iServerChallengeToken)
 
 
