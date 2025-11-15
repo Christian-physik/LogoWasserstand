@@ -63,12 +63,12 @@ def encrypt_password_token(password, iKey2, key1A1, key1A2, key1B1, key1B2):
     # Erstelle den TDES-Schlüssel
     tdes_key = construct_tdes_key(key1A1, key1A2, key1B1, key1B2)
     # Verschlüssle das Passwort-Token
-    encrypted_token = tdes_encrypt(password_token_bytes, tdes_key)
+    encrypted_token = tdes_encrypt(password_token_bytes, tdes_key) #no tested jet
     # Gib das verschlüsselte Token und die Tokens zurück
     return encrypted_token, iPasswordToken, iServerChallengeToken
 
 # Beispielaufruf:
-key1A1 = 4192780451#0x12345678  # Ersetze mit den tatsächlichen Werten
+key1A1 = 4192780451#0x12345678  
 key1A2 = 2792847961#0x9ABCDEF0
 key1B1 = 4112042115#0xFEDCBA98
 key1B2 = 338305580#0x76543210

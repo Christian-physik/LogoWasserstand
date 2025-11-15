@@ -75,12 +75,12 @@ def module_from_file(module_name, file_path): #loades other phytonfiles as subro
 
 ipadres="192.168.2.241"
 targetvalueindex=12
-accessintervall=2*60 #in seconds
-numberofaccess=2
+accessintervall=5*60 #in seconds
+numberofaccess=10
 
 
 #fwfp=module_from_file('fitwithfixedparamater', 'fitwithfixedparamater.py')
-loginStep1=module_from_file('linearctypter', 'linearctypter.py')
+loginStep1=module_from_file('logocrypto', 'logocrypto.py')
 
 # # Function to simulate the DES or RSA encryption (you might need a library for this)
 # def encrypt_data(data, encryption_type, key1=None, key2=None):
